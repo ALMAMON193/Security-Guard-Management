@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\BusinessOwner\V1\ServiceOfferedAPIController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Auth\AuthApiController;
 use App\Http\Controllers\API\BusinessOwner\V1\GuardApiController;
@@ -39,6 +40,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::controller(GuardApiController::class)->group(function () {
             Route::post('guard-create', 'createGuard');
         });
+        //service offered
+        Route::post('/service-offered', [ServiceOfferedAPIController::class, 'serviceOffered']);
     });
 
     // Security Guard routes

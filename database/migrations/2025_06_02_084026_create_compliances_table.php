@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->boolean('enable_statutory_deductions')->nullable();
-            $table->json('service_offered')->nullable();
             $table->json('grade_of_guard')->nullable();
             $table->timestamps();
         });
