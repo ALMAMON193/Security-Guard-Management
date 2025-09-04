@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\API\BusinessOwner\V1\HomeApiController;
+use App\Http\Controllers\API\BusinessOwner\V1\QuoteApiController;
 use App\Http\Controllers\API\BusinessOwner\V1\ServiceOfferedAPIController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Auth\AuthApiController;
@@ -30,20 +32,23 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::controller(ComplianceSetupController::class)->group(function () {
             Route::post('compliance-setup', 'createComplianceSetup');
         });
-
         // Company Profile setup controller
         Route::controller(CompanyProfileController::class)->group(function () {
             Route::post('company-profile', 'createCompanyProfile');
         });
-
         // Guard management controller
         Route::controller(GuardApiController::class)->group(function () {
             Route::post('guard-create', 'createGuard');
         });
         //service offered
         Route::post('/service-offered', [ServiceOfferedAPIController::class, 'serviceOffered']);
-    });
 
+        //Home api
+        Route::post('/home', [HomeApiController::class, 'index']);
+        //Quote api
+        Route::post('/create-quote', [QuoteApiController::class, 'createQuote']);
+
+    });
     // Security Guard routes
     Route::group([ 'middleware' => 'security_guard', 'prefix' => 'security-guard/v1'], function () {
         // Compliance controller

@@ -17,7 +17,15 @@ return new class extends Migration
             $table->string('company_name');
             $table->text('client_contact');
             $table->string('client_email');
-            $table->string('area_of_operation');
+            //tex of quote
+            $table->string('area_of_operation')->nullable();
+            $table->decimal('lat', 20, 7)->nullable();
+            $table->decimal('lng', 20, 7)->nullable();
+
+            $table->decimal('quote_amount', 10, 2)->default(0);
+            $table->decimal('quote_tax', 5, 2)->default(0);
+            $table->decimal('quote_total', 15, 2)->default(0);
+
             $table->timestamps();
         });
     }
