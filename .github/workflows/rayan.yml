@@ -16,4 +16,4 @@ jobs:
         with:
           server: ftp.softvencefsd.xyz
           username: rayan@rayan.softvencefsd.xyz
-          password: i)VGYQ$^dI3P@CGr
+          password: ${{ secrets.FTP_PASSWORD }}

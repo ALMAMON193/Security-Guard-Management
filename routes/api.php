@@ -47,6 +47,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::post('/home', [HomeApiController::class, 'index']);
         //Quote api
         Route::post('/create-quote', [QuoteApiController::class, 'createQuote']);
+        Route::get('/quotes', [QuoteApiController::class, 'getQuote']);
+        Route::post('/build-quote', [QuoteApiController::class, 'buildQuote']);
 
     });
     // Security Guard routes

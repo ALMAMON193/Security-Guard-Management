@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('quote_id');
             $table->string('service_type');
-            $table->string('lat')->nullable();
-            $table->string('lng')->nullable();
+            $table->string('site_location')->nullable();
             $table->string('guard_grade');
             $table->enum('quote_status', ['pending', 'approved', 'rejected', 'accepted', 'declined', 'modified'])->default('pending');
             $table->timestamps();

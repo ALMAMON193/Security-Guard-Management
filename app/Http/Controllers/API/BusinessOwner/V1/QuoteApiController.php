@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\API\BusinessOwner\V1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\QuoteBuiltMail;
 use App\Models\QuoteBuilder;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use App\Models\Quote;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 // make sure you have a Quote model
 
@@ -45,43 +47,45 @@ class QuoteApiController extends Controller
     //get all Quote
     public function getQuote()
     {
+        $allquote = Quote::all ();
+        return $this->sendResponse($allquote, 'Quote retrieved successfully');
+
 
     }
-
     public function buildQuote(Request $request)
     {
         $validated = $request->validate([
-            'quote_id' => 'required|exists:quotes,id',
-            'service_type' => 'required|string|max:255',
-            'guard_grade' => 'required|string|max:255',
-            'lat' => 'nullable|numeric',
-            'lng' => 'nullable|numeric',
-            'quote_status' => 'nullable|in:pending,approved,rejected,accepted,declined,modified',
+            'quote_id'      => 'required|exists:quotes,id',
+            'service_type'  => 'required|string|max:255',
+            'guard_grade'   => 'required|string|max:255',
+            'site_location' => 'required|string|max:255',
         ]);
 
         // Get the selected quote
         $quote = Quote::findOrFail($validated['quote_id']);
 
-        // Create QuoteBuilder and copy quote details
+        // Create QuoteBuilder entry
         $quoteBuilder = QuoteBuilder::create([
-            'quote_id' => $quote->id,
-            'service_type' => $validated['service_type'],
-            'lat' => $validated['lat'] ?? $quote->lat,
-            'lng' => $validated['lng'] ?? $quote->lng,
-            'guard_grade' => $validated['guard_grade'],
-            'quote_status' => $validated['quote_status'] ?? 'pending',
+            'quote_id'      => $quote->id,
+            'service_type'  => $validated['service_type'],
+            'site_location' => $validated['site_location'],
+            'guard_grade'   => $validated['guard_grade'],
         ]);
 
-        // Optional: Add quote details to response
+        // ✅ Send email to client_email (not client_contact)
+        if (!empty($quote->client_email) && filter_var($quote->client_email, FILTER_VALIDATE_EMAIL)) {
+            Mail::to($quote->client_email)->send(new QuoteBuiltMail($quote, $quoteBuilder));
+        } else {
+            \Log::warning("No valid client email found for Quote ID {$quote->id}");
+        }
+
         $data = [
             'quote_builder' => $quoteBuilder,
             'quote_details' => $quote,
         ];
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Quote built successfully with details from the selected quote.',
-            'data' => $data
-        ], 201);
+        return $this->sendResponse($data, 'Quote built successfully with details from the selected quote.');
     }
+
+
 }
