@@ -15,13 +15,9 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('quote_id');
             $table->string('service_type');
-            $table->string('site_location');
+            $table->string('site_location')->nullable();
             $table->string('guard_grade');
-            $table->string('cost');
-            $table->string('margin')->comment('%');
-            $table->string('total_cost');
-            $table->string('total_margin')->comment('%');
-              $table->enum('quote_status', ['pending', 'approved', 'rejected', 'accepted', 'declined', 'modified'])->default('pending');
+            $table->enum('quote_status', ['pending', 'approved', 'rejected', 'accepted', 'declined', 'modified'])->default('pending');
             $table->timestamps();
         });
     }

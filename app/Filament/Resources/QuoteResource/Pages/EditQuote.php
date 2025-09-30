@@ -2,12 +2,10 @@
 
 namespace App\Filament\Resources\QuoteResource\Pages;
 
-use Filament\Actions;
-use Filament\Resources\Pages\view;
-use Filament\Resources\Pages\ViewRecord;
 use App\Filament\Resources\QuoteResource;
+use Filament\Resources\Pages\EditRecord;
 
-class ViewQuote extends ViewRecord
+class EditQuote extends EditRecord
 {
     protected static string $resource = QuoteResource::class;
 }

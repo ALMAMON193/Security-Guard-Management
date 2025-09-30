@@ -38,8 +38,6 @@ class AuthApiController extends Controller
             'phone' => 'required|string|max:15',
             'passport_number' => 'required|string|max:20',
             'registration_code' => 'required|string|max:20',
-            'service_offered' => 'nullable|array',
-            'service_offered.*' => 'string|max:255',
             'grade_of_guard' => 'nullable|array',
             'grade_of_guard.*' => 'string|max:255',
         ];
@@ -91,18 +89,8 @@ class AuthApiController extends Controller
 
             $userId = $user->id;
 
-            // Handle service_offered and grade_of_guard for both roles
-            $serviceOffered = $request->input('service_offered', []);
-            $serviceOffered = (!empty($serviceOffered) && is_array($serviceOffered)) ? json_encode($serviceOffered) : null;
-
             $gradeOfGuard = $request->input('grade_of_guard', []);
             $gradeOfGuard = (!empty($gradeOfGuard) && is_array($gradeOfGuard)) ? json_encode($gradeOfGuard) : null;
-
-            // Log the processed service_offered and grade_of_guard
-            Log::info('RegisterApi: processed data', [
-                'service_offered' => $serviceOffered,
-                'grade_of_guard' => $gradeOfGuard,
-            ]);
 
             // Handle company profile, documents, and compliance for business_owner role
             if ($request->role === 'business_owner') {
@@ -142,7 +130,6 @@ class AuthApiController extends Controller
                 $compliance = Compliance::create([
                     'user_id' => $userId,
                     'enable_statutory_deductions' => $request->enable_statutory_deductions,
-                    'service_offered' => $serviceOffered,
                     'grade_of_guard' => $gradeOfGuard,
                 ]);
 
@@ -155,7 +142,6 @@ class AuthApiController extends Controller
                 // For security_guard role, create only Compliance record
                 Compliance::create([
                     'user_id' => $userId,
-                    'service_offered' => $serviceOffered,
                     'grade_of_guard' => $gradeOfGuard,
                 ]);
             }
@@ -181,7 +167,6 @@ class AuthApiController extends Controller
                     'company_location' => $companyProfile->company_location,
                     'latitude' => $companyProfile->latitude,
                     'longitude' => $companyProfile->longitude,
-                    'service_offered' => $compliance->service_offered ? json_decode($compliance->service_offered, true) : null,
                     'grade_of_guard' => $compliance->grade_of_guard ? json_decode($compliance->grade_of_guard, true) : null,
                     'enable_statutory_deductions' => $compliance->enable_statutory_deductions,
                     'coida_certificate' => $document->coida_certificate ? asset($document->coida_certificate) : "N/A",
@@ -190,8 +175,7 @@ class AuthApiController extends Controller
                 ]);
             } else {
                 $success = array_merge($success, [
-                    'service_offered' => $serviceOffered ? json_decode($serviceOffered, true) : null,
-                    'grade_of_guard' => $gradeOfGuard ? json_decode($gradeOfGuard, true) : null,
+                    'grade_of_guard' => $gradeOfGuard ? json_decode($gradeOfGuard, true) : [],
                 ]);
             }
 
@@ -201,10 +185,6 @@ class AuthApiController extends Controller
             return $this->sendError('Error during registration', ['error' => $e->getMessage()], 500);
         }
     }
-
-
-
-
     //login api
     public function loginApi(Request $request)
     {
